@@ -1,0 +1,8 @@
+{
+  "name": "render-service-fn",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "puppeteer-core": "^25.0.0"
+  }
+}

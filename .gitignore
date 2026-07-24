@@ -1,0 +1,22 @@
+# terraform state + secrets stay local
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.terraform.lock.hcl
+
+# build artifacts
+dist/
+node_modules/
+.env
+
+# personal / not for a public repo:
+# CLAUDE.md = working log w/ roadmap, account id, SSO portal, live endpoint
+# docs/     = teach-me PDF with the same identifiers
+# both stay local; a sanitized README is the public-facing doc
+CLAUDE.md
+docs/
+
+# saved terraform plans can embed secrets
+tfplan
+*.tfplan

@@ -1,0 +1,30 @@
+# keyless deploy: OIDC-assume the scoped role, push new function code.
+# infra changes are NOT done here — terraform runs locally (state is local).
+name: deploy
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write # required for OIDC
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: build zip
+        run: ./scripts/build.sh
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: push code
+        run: |
+          aws lambda update-function-code \
+            --function-name render-service \
+            --zip-file fileb://dist/function.zip
