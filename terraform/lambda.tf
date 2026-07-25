@@ -54,7 +54,9 @@ resource "aws_lambda_function" "render" {
 
   environment {
     variables = {
-      RENDER_SECRET = var.render_secret
+      RENDER_SECRET    = var.render_secret
+      BLOCKLIST_BUCKET = aws_s3_bucket.artifacts.id   # reputation list loaded on cold start
+      BLOCKLIST_KEY    = local.blocklist_key
     }
   }
 

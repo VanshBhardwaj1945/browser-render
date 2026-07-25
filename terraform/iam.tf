@@ -12,17 +12,25 @@ resource "aws_iam_role" "lambda_exec" {
   })
 }
 
-# least privilege: this function can write its own logs and NOTHING else.
-# no s3, no dynamo, no network APIs — a compromised renderer gets almost nothing.
+# least privilege: logs + READ-ONLY on the single blocklist object. still no write
+# anywhere, no other s3 keys — a compromised renderer can read one public-data file
+# and write its own logs, nothing more.
 resource "aws_iam_role_policy" "lambda_logs" {
-  name = "logs-only"
+  name = "logs-and-blocklist-read"
   role = aws_iam_role.lambda_exec.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-      Resource = "${aws_cloudwatch_log_group.render.arn}:*"
-    }]
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.render.arn}:*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:GetObject"
+        Resource = "${aws_s3_bucket.artifacts.arn}/${local.blocklist_key}"
+      }
+    ]
   })
 }
