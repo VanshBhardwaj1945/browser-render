@@ -19,8 +19,11 @@ resource "aws_iam_role" "github_deploy" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
-        # only main branch of THIS repo can assume — no PRs, no forks
-        StringLike = { "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main" }
+        # only main branch of THIS repo can assume — no PRs, no forks.
+        # the "*" after owner and repo tolerate GitHub's numeric-ID decoration in
+        # the sub (repo:owner@<ownerid>/repo@<repoid>:...) while staying pinned to
+        # this exact owner/repo prefix and the main branch. NOT a wildcard on refs.
+        StringLike = { "token.actions.githubusercontent.com:sub" = "repo:${replace(var.github_repo, "/", "*/")}*:ref:refs/heads/main" }
       }
     }]
   })
